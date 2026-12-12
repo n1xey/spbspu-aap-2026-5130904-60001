@@ -1,9 +1,24 @@
 #include "shape-utils.hpp"
 #include <stdexcept>
+#include <iostream>
+#include <istream>
+#include <cmath>
+#include <cstddef>
+#include "base-types.hpp"
+#include "shape.hpp"
 
-void nosov::scaleShapes(Shape* const* shapes, std::size_t count, const point_t& pos, double k)
+bool nosov::readScale(std::istream& input, point_t& pos, double& factor)
 {
-  if (k <= 0)
+  if (!(input >> pos.x >> pos.y >> factor))
+  {
+    return false;
+  }
+  return std::isfinite(pos.x) && std::isfinite(pos.y) && std::isfinite(factor) && factor > 0;
+}
+
+void nosov::scaleShapes(Shape* const* const shapes, std::size_t count, const point_t& pos, double k)
+{
+  if (!std::isfinite(k) || k <= 0 || !std::isfinite(pos.x) || !std::isfinite(pos.y))
   {
     throw std::invalid_argument("Bad Input");
   }
@@ -19,7 +34,7 @@ void nosov::scaleShapes(Shape* const* shapes, std::size_t count, const point_t& 
   }
 }
 
-nosov::rectangle_t nosov::getFrameRect(const Shape* const* shapes, std::size_t count)
+nosov::rectangle_t nosov::getFrameRect(const Shape* const* const shapes, std::size_t count)
 {
   if (count == 0)
   {
@@ -70,4 +85,23 @@ nosov::rectangle_t nosov::getFrameRect(const Shape* const* shapes, std::size_t c
   const double y = (top + bottom) / half;
   const point_t pos = {x, y};
   return {width, height, pos};
+}
+
+void nosov::printShapes(const Shape* const* const shapes, std::size_t count)
+{
+  double sum = 0.0;
+  for (std::size_t i = 0; i < count; ++i)
+  {
+    const double area = shapes[i]->getArea();
+    std::cout << area << '\n';
+    sum += area;
+
+    const rectangle_t frame = shapes[i]->getFrameRect();
+    std::cout << frame.width << ' ' << frame.height << ' ' << frame.pos.x << ' ' << frame.pos.y << '\n';
+  }
+
+  std::cout << sum << '\n';
+
+  const rectangle_t frame = getFrameRect(shapes, count);
+  std::cout << frame.width << ' ' << frame.height << ' ' << frame.pos.x << ' ' << frame.pos.y << '\n';
 }

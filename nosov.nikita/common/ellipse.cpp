@@ -1,12 +1,15 @@
 #include "ellipse.hpp"
 #include <stdexcept>
+#include <cmath>
+#include "base-types.hpp"
+#include "shape.hpp"
 
 nosov::Ellipse::Ellipse(const point_t& pos, double a, double b):
   a_(a),
   b_(b),
   pos_(pos)
 {
-  if (a <= 0 || b <= 0)
+  if (!std::isfinite(a) || !std::isfinite(b) || a <= 0 || b <= 0)
   {
     throw std::invalid_argument("Bad Input");
   }
@@ -37,10 +40,15 @@ void nosov::Ellipse::move(double dx, double dy)
 
 void nosov::Ellipse::scale(double k)
 {
-  if (k <= 0)
+  if (!std::isfinite(k) || k <= 0)
   {
     throw std::invalid_argument("Bad Input");
   }
   a_ *= k;
   b_ *= k;
+}
+
+nosov::Shape* nosov::Ellipse::clone() const
+{
+  return new Ellipse(*this);
 }
